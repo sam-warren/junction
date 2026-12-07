@@ -1,6 +1,8 @@
 "use client";
 
+import { Turnstile, type TurnstileInstance } from "@marsidev/react-turnstile";
 import {
+  useRef,
   useState,
   type ChangeEvent,
   type FormEvent,
@@ -47,6 +49,8 @@ export function ContactForm() {
   const [data, setData] = useState<FormData>(EMPTY);
   const [errors, setErrors] = useState<FormErrors>({});
   const [status, setStatus] = useState<Status>({ kind: "idle" });
+  const [token, setToken] = useState("");
+  const turnstile = useRef<TurnstileInstance>(null);
 
   function onChange(e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) {
     const { name, value } = e.target;
@@ -71,7 +75,11 @@ export function ContactForm() {
       const res = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...data, timestamp: new Date().toISOString() }),
+        body: JSON.stringify({
+          ...data,
+          token,
+          timestamp: new Date().toISOString(),
+        }),
       });
       const body: { success?: boolean; error?: string } = await res.json();
       if (!res.ok) throw new Error(body.error || "The message didn't send.");
@@ -83,6 +91,9 @@ export function ContactForm() {
         message:
           err instanceof Error ? err.message : "The message didn't send.",
       });
+    } finally {
+      setToken("");
+      turnstile.current?.reset();
     }
   }
 
@@ -145,6 +156,14 @@ export function ContactForm() {
           )}
         />
       </Field>
+      <Turnstile
+        ref={turnstile}
+        siteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? ""}
+        options={{ appearance: "interaction-only" }}
+        onSuccess={setToken}
+        onExpire={() => setToken("")}
+        onError={() => setToken("")}
+      />
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
         <button
           type="submit"
