@@ -20,8 +20,29 @@ function formatMessage(message: string) {
     .join("<br>");
 }
 
+async function verifyTurnstile(token: string, ip: string | null) {
+  const secret = process.env.TURNSTILE_SECRET_KEY;
+  if (!secret) {
+    console.error("TURNSTILE_SECRET_KEY is not set");
+    return false;
+  }
+  const form = new URLSearchParams({ secret, response: token });
+  if (ip) form.set("remoteip", ip);
+  try {
+    const res = await fetch(
+      "https://challenges.cloudflare.com/turnstile/v0/siteverify",
+      { method: "POST", body: form },
+    );
+    const result: { success?: boolean } = await res.json();
+    return result.success === true;
+  } catch (error) {
+    console.error("Turnstile verification error:", error);
+    return false;
+  }
+}
+
 export async function POST(request: Request) {
-  let body: { name?: string; email?: string; message?: string };
+  let body: { name?: string; email?: string; message?: string; token?: string };
   try {
     body = await request.json();
   } catch {
@@ -31,6 +52,14 @@ export async function POST(request: Request) {
   const { name, email, message } = body;
   if (!name || !email || !message) {
     return Response.json({ error: "Missing required fields" }, { status: 400 });
+  }
+
+  const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
+  if (!body.token || !(await verifyTurnstile(body.token, ip ?? null))) {
+    return Response.json(
+      { error: "The message didn't send." },
+      { status: 400 },
+    );
   }
 
   const from = process.env.RESEND_FROM_EMAIL;
