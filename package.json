@@ -19,7 +19,7 @@
     "@vercel/speed-insights": "^1.1.0",
     "clsx": "^2.1.1",
     "geist": "^1.9.2",
-    "next": "16.4.2",
+    "next": "16.4.6",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "resend": "^4.1.1",
