@@ -181,16 +181,7 @@ function About() {
 function Contact() {
   return (
     <Section id="contact" title={CONTACT.title} raised>
-      <p className="text-body">
-        {CONTACT.sub} Email{" "}
-        <a
-          href={`mailto:${BRAND.contactEmail}`}
-          className="text-link underline underline-offset-4"
-        >
-          {BRAND.contactEmail}
-        </a>{" "}
-        or write here.
-      </p>
+      <p className="text-body">{CONTACT.sub}</p>
       <div className="mt-6 max-w-2xl">
         <ContactForm />
       </div>

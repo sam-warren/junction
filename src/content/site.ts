@@ -1,7 +1,6 @@
 export const BRAND = {
   full: "Junction Technologies LTD.",
   short: "Junction",
-  contactEmail: "sam@junctiontech.ca",
 } as const;
 
 export const SOCIAL_LINKS = [
